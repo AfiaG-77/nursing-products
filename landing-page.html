@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nursing Study System Pro - Member Access</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); 
+    min-height: 100vh; 
+    padding: 20px; 
+    color: white;
+}
+.container { max-width: 900px; margin: 0 auto; }
+.header { 
+    text-align: center; 
+    padding: 50px 20px; 
+    margin-bottom: 40px; 
+}
+.header h1 { 
+    font-size: 2.5rem; 
+    margin-bottom: 15px; 
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.5); 
+}
+.header p { 
+    font-size: 1.1rem; 
+    opacity: 0.8; 
+    max-width: 600px; 
+    margin: 0 auto; 
+}
+.welcome-badge { 
+    display: inline-block; 
+    background: linear-gradient(135deg, #e94560, #ff6b6b); 
+    padding: 10px 25px; 
+    border-radius: 25px; 
+    font-size: 14px; 
+    font-weight: 700; 
+    margin-bottom: 20px; 
+    text-transform: uppercase; 
+    letter-spacing: 1px; 
+}
+.tool-card { 
+    background: rgba(255,255,255,0.08); 
+    backdrop-filter: blur(10px); 
+    border-radius: 16px; 
+    padding: 30px; 
+    margin-bottom: 25px; 
+    border: 1px solid rgba(255,255,255,0.1); 
+    transition: all 0.3s; 
+}
+.tool-card:hover { 
+    border-color: rgba(233,69,96,0.4); 
+    transform: translateY(-3px); 
+}
+.tool-header { 
+    display: flex; 
+    align-items: center; 
+    gap: 15px; 
+    margin-bottom: 15px; 
+}
+.tool-icon { 
+    width: 50px; 
+    height: 50px; 
+    border-radius: 12px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-size: 24px; 
+    font-weight: 800; 
+}
+.icon-drugs { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+.icon-planner { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+.icon-calc { background: linear-gradient(135deg, #3498db, #2980b9); }
+.tool-title { font-size: 1.4rem; font-weight: 800; }
+.tool-desc { 
+    font-size: 14px; 
+    opacity: 0.7; 
+    margin-bottom: 20px; 
+    line-height: 1.6; 
+}
+.tool-btn { 
+    display: inline-block; 
+    padding: 12px 30px; 
+    background: linear-gradient(135deg, #e94560, #ff6b6b); 
+    color: white; 
+    text-decoration: none; 
+    border-radius: 10px; 
+    font-weight: 700; 
+    transition: all 0.3s; 
+    border: none; 
+    cursor: pointer; 
+    font-size: 15px; 
+}
+.tool-btn:hover { 
+    transform: translateY(-2px); 
+    box-shadow: 0 8px 20px rgba(233,69,96,0.3); 
+}
+.download-section { 
+    background: rgba(0,210,255,0.1); 
+    border: 1px solid rgba(0,210,255,0.3); 
+    border-radius: 16px; 
+    padding: 30px; 
+    margin-bottom: 25px; 
+    text-align: center; 
+}
+.download-section h2 { 
+    color: #00d2ff; 
+    margin-bottom: 15px; 
+    font-size: 1.5rem; 
+}
+.download-section p { 
+    opacity: 0.8; 
+    margin-bottom: 20px; 
+    font-size: 14px; 
+}
+.download-btn { 
+    display: inline-block; 
+    padding: 15px 40px; 
+    background: linear-gradient(135deg, #00d2ff, #3a7bd5); 
+    color: white; 
+    text-decoration: none; 
+    border-radius: 12px; 
+    font-weight: 800; 
+    font-size: 16px; 
+    transition: all 0.3s; 
+    border: none; 
+    cursor: pointer; 
+}
+.download-btn:hover { 
+    transform: translateY(-2px); 
+    box-shadow: 0 10px 25px rgba(0,210,255,0.3); 
+}
+.support { 
+    text-align: center; 
+    padding: 30px; 
+    opacity: 0.6; 
+    font-size: 13px; 
+}
+.support a { 
+    color: #00d2ff; 
+    text-decoration: none; 
+}
+@media (max-width: 768px) {
+    .header h1 { font-size: 1.8rem; }
+    .tool-header { flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="welcome-badge">Welcome Member</div>
+        <h1>Nursing Study System Pro</h1>
+        <p>Your complete nursing study toolkit. Access your tools below or download everything for offline use.</p>
+    </div>
+
+    <div class="tool-card">
+        <div class="tool-header">
+            <div class="tool-icon icon-drugs">💊</div>
+            <div class="tool-title">50 Essential Drug Cards</div>
+        </div>
+        <div class="tool-desc">
+            Interactive, searchable drug reference with 50 essential medications. Color-coded by category. 
+            Tap any card to expand and see Mechanism, Indications, Contraindications, Side Effects, and Nursing Considerations.
+        </div>
+        <a href="https://afiag-77.github.io/nursing-products/drug-cards/" class="tool-btn" target="_blank">Open Drug Cards →</a>
+    </div>
+
+    <div class="tool-card">
+        <div class="tool-header">
+            <div class="tool-icon icon-planner">📅</div>
+            <div class="tool-title">12-Week NCLEX Study Planner</div>
+        </div>
+        <div class="tool-desc">
+            Your complete NCLEX-RN roadmap. Click any day to mark it complete. Track your progress with the built-in progress bar. 
+            Covers Pharmacology, Med-Surg, Maternal, Pediatric, Mental Health, and Final Review.
+        </div>
+        <a href="https://afiag-77.github.io/nursing-products/nclex-planner/" class="tool-btn" target="_blank">Open NCLEX Planner →</a>
+    </div>
+
+    <div class="tool-card">
+        <div class="tool-header">
+            <div class="tool-icon icon-calc">🧮</div>
+            <div class="tool-title">NurseCalc Pro</div>
+        </div>
+        <div class="tool-desc">
+            4 clinical calculators with step-by-step math: IV Drip Rate, Dose Conversion, BMI, and Mean Arterial Pressure (MAP). 
+            Perfect for clinical rotations and exam prep.
+        </div>
+        <a href="https://afiag-77.github.io/nursing-products/nursecalc-pro/" class="tool-btn" target="_blank">Open NurseCalc Pro →</a>
+    </div>
+
+    <div class="download-section">
+        <h2>📦 Download Complete Package</h2>
+        <p>Get the full offline package including all web tools + Excel tracking files. Use anywhere, even without internet.</p>
+        <a href="https://drive.google.com/file/d/1VkprbN1DNxjIPeTyxbaUh2CQPfwoFOTo/view?usp=sharing" class="download-btn" target="_blank">Download ZIP + Excel Files</a>
+        <p style="margin-top: 15px; font-size: 12px; opacity: 0.6;">Includes: Drug Cards HTML, NCLEX Planner HTML, NurseCalc HTML, Nursing Drug Card System Excel, NCLEX Study Planner Excel, Clinical Rotation Tracker Excel</p>
+    </div>
+
+    <div class="support">
+        <p>Need help? Contact us at <a href="mailto:support@nursingstudysystem.com">support@nursingstudysystem.com</a></p>
+        <p style="margin-top: 10px;">For educational use only. Always verify with current clinical references.</p>
+    </div>
+</div>
+</body>
+</html>
