@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NCLEX 12-Week Study Planner</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); 
+    min-height: 100vh; 
+    padding: 20px; 
+    color: white;
+}
+.container { max-width: 1200px; margin: 0 auto; }
+.header { text-align: center; padding: 40px 20px; margin-bottom: 30px; }
+.header h1 { font-size: 2.5rem; margin-bottom: 10px; text-shadow: 2px 2px 8px rgba(0,0,0,0.5); }
+.header p { font-size: 1.1rem; opacity: 0.8; }
+
+.progress-section { 
+    background: rgba(255,255,255,0.1); 
+    backdrop-filter: blur(10px); 
+    border-radius: 16px; 
+    padding: 25px; 
+    margin-bottom: 30px; 
+    border: 1px solid rgba(255,255,255,0.15);
+}
+.progress-header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 15px; 
+}
+.progress-title { font-size: 1.1rem; font-weight: 700; }
+.progress-percent { font-size: 1.5rem; font-weight: 800; color: #e94560; }
+.progress-bar { 
+    height: 12px; 
+    background: rgba(255,255,255,0.15); 
+    border-radius: 6px; 
+    overflow: hidden; 
+}
+.progress-fill { 
+    height: 100%; 
+    background: linear-gradient(90deg, #e94560, #ff6b6b); 
+    border-radius: 6px; 
+    transition: width 0.6s ease; 
+    width: 0%; 
+}
+.progress-stats { 
+    display: flex; 
+    gap: 30px; 
+    margin-top: 15px; 
+    justify-content: center; 
+}
+.progress-stat { text-align: center; }
+.progress-stat .num { font-size: 1.5rem; font-weight: 800; color: #e94560; }
+.progress-stat .lbl { font-size: 12px; opacity: 0.7; }
+
+.week-card { 
+    background: rgba(255,255,255,0.08); 
+    backdrop-filter: blur(10px); 
+    border-radius: 16px; 
+    padding: 25px; 
+    margin-bottom: 20px; 
+    border: 1px solid rgba(255,255,255,0.1); 
+    transition: all 0.3s;
+}
+.week-card:hover { 
+    background: rgba(255,255,255,0.12); 
+    border-color: rgba(233,69,96,0.4); 
+}
+.week-header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 15px; 
+    flex-wrap: wrap; 
+    gap: 10px; 
+}
+.week-num { 
+    font-size: 1.3rem; 
+    font-weight: 800; 
+    color: #e94560; 
+}
+.week-focus { 
+    background: rgba(233,69,96,0.2); 
+    color: #ff6b6b; 
+    padding: 5px 15px; 
+    border-radius: 20px; 
+    font-size: 13px; 
+    font-weight: 600; 
+}
+.week-progress { 
+    font-size: 14px; 
+    opacity: 0.7; 
+}
+
+.days-row { 
+    display: grid; 
+    grid-template-columns: repeat(7, 1fr); 
+    gap: 8px; 
+}
+.day-cell { 
+    background: rgba(255,255,255,0.06); 
+    border: 1px solid rgba(255,255,255,0.1); 
+    border-radius: 10px; 
+    padding: 12px 6px; 
+    text-align: center; 
+    cursor: pointer; 
+    transition: all 0.3s; 
+    position: relative;
+}
+.day-cell:hover { 
+    background: rgba(255,255,255,0.12); 
+    transform: scale(1.05); 
+}
+.day-cell.completed { 
+    background: rgba(46,204,113,0.2); 
+    border-color: #2ecc71; 
+}
+.day-cell.completed::after { 
+    content: "\2713"; 
+    position: absolute; 
+    top: 4px; 
+    right: 6px; 
+    color: #2ecc71; 
+    font-size: 14px; 
+    font-weight: 800; 
+}
+.day-name { 
+    font-size: 10px; 
+    font-weight: 700; 
+    text-transform: uppercase; 
+    letter-spacing: 1px; 
+    opacity: 0.6; 
+    margin-bottom: 6px; 
+}
+.day-task { 
+    font-size: 11px; 
+    line-height: 1.4; 
+    opacity: 0.9; 
+}
+.day-cell.completed .day-task { color: #2ecc71; }
+
+.reset-btn { 
+    display: block; 
+    margin: 30px auto; 
+    padding: 12px 30px; 
+    background: rgba(233,69,96,0.2); 
+    border: 1px solid #e94560; 
+    color: #ff6b6b; 
+    border-radius: 25px; 
+    cursor: pointer; 
+    font-weight: 700; 
+    transition: all 0.3s; 
+}
+.reset-btn:hover { background: #e94560; color: white; }
+
+.footer { text-align: center; padding: 30px; opacity: 0.5; font-size: 13px; }
+
+@media (max-width: 768px) {
+    .days-row { grid-template-columns: repeat(4, 1fr); }
+    .header h1 { font-size: 1.8rem; }
+    .progress-stats { gap: 15px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>NCLEX 12-Week Study Planner</h1>
+        <p>Click any day to mark it complete. Track your journey to RN!</p>
+    </div>
+
+    <div class="progress-section">
+        <div class="progress-header">
+            <div class="progress-title">Overall Progress</div>
+            <div class="progress-percent" id="progressText">0%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressBar"></div></div>
+        <div class="progress-stats">
+            <div class="progress-stat"><div class="num" id="totalDays">84</div><div class="lbl">Total Days</div></div>
+            <div class="progress-stat"><div class="num" id="doneDays">0</div><div class="lbl">Completed</div></div>
+            <div class="progress-stat"><div class="num" id="remainDays">84</div><div class="lbl">Remaining</div></div>
+        </div>
+    </div>
+
+    <div id="weeksContainer"></div>
+
+    <button class="reset-btn" onclick="resetProgress()">Reset All Progress</button>
+
+    <div class="footer">
+        <p>NCLEX-RN Study Planner - For Educational Use Only</p>
+    </div>
+</div>
+
+<script>
+const weeksData = [
+    {week:1, focus:"Pharmacology Basics", days:["Drug Classes","Calculations","Admin Routes","Safety","Cardiac Drugs","Review","Practice Test"]},
+    {week:2, focus:"Medical-Surgical I", days:["Cardiovascular","Respiratory","GI System","GU System","Endocrine","Review","Practice Test"]},
+    {week:3, focus:"Medical-Surgical II", days:["Neuro","Musculoskeletal","Integumentary","Hematology","Oncology","Review","Practice Test"]},
+    {week:4, focus:"Fundamentals & Skills", days:["Vital Signs","Asepsis","Wound Care","IV Therapy","Catheters","Review","Skills Lab"]},
+    {week:5, focus:"Maternal-Newborn", days:["Prenatal Care","Labor & Delivery","Postpartum","Newborn Assessment","Breastfeeding","Review","Practice Test"]},
+    {week:6, focus:"Pediatric Nursing", days:["Growth & Development","Common Illnesses","Immunizations","Nutrition","Family Care","Review","Practice Test"]},
+    {week:7, focus:"Mental Health", days:["Anxiety Disorders","Depression","Bipolar","Schizophrenia","Personality","Review","Practice Test"]},
+    {week:8, focus:"Community & Leadership", days:["Community Health","Epidemiology","Leadership","Delegation","Prioritization","Review","Practice Test"]},
+    {week:9, focus:"Priority & Delegation", days:["Maslow's Hierarchy","ABC Priority","Nursing Process","Delegation Rules","Assignment","Review","Practice Test"]},
+    {week:10, focus:"Comprehensive Review I", days:["Pharm Review","Med-Surg Review","Maternal Review","Pediatric Review","Mental Health","Review","Mock Exam 1"]},
+    {week:11, focus:"Comprehensive Review II", days:["Weak Areas","UWorld Questions","Saunders Questions","ATI Review","Mark Klimek","Review","Mock Exam 2"]},
+    {week:12, focus:"Final Preparation", days:["Quick Review","Test Strategies","Relaxation","Light Review","Rest Day","Final Prep","NCLEX EXAM DAY"]}
+];
+
+let completed = JSON.parse(localStorage.getItem('nclexProgress') || '{}');
+
+function render() {
+    const container = document.getElementById('weeksContainer');
+    container.innerHTML = '';
+    let total = 0, done = 0;
+
+    weeksData.forEach((w, wi) => {
+        let weekDone = 0;
+        let daysHtml = '';
+
+        w.days.forEach((d, di) => {
+            const key = wi + '-' + di;
+            const isDone = completed[key];
+            if (isDone) { weekDone++; done++; }
+            total++;
+
+            daysHtml += `<div class="day-cell ${isDone ? 'completed' : ''}" onclick="toggleDay('${key}', this)">
+                <div class="day-name">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][di]}</div>
+                <div class="day-task">${d}</div>
+            </div>`;
+        });
+
+        const weekCard = document.createElement('div');
+        weekCard.className = 'week-card';
+        weekCard.innerHTML = `
+            <div class="week-header">
+                <div class="week-num">Week ${w.week}</div>
+                <div class="week-focus">${w.focus}</div>
+                <div class="week-progress">${weekDone}/7 days</div>
+            </div>
+            <div class="days-row">${daysHtml}</div>
+        `;
+        container.appendChild(weekCard);
+    });
+
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+    document.getElementById('progressText').textContent = pct + '%';
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('doneDays').textContent = done;
+    document.getElementById('remainDays').textContent = total - done;
+}
+
+function toggleDay(key, el) {
+    if (completed[key]) {
+        delete completed[key];
+    } else {
+        completed[key] = true;
+    }
+    localStorage.setItem('nclexProgress', JSON.stringify(completed));
+    render();
+}
+
+function resetProgress() {
+    if (confirm('Reset all progress? This cannot be undone.')) {
+        completed = {};
+        localStorage.removeItem('nclexProgress');
+        render();
+    }
+}
+
+render();
+</script>
+</body>
+</html>

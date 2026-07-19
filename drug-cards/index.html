@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nursing Drug Cards - 50 Essential Medications</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+    min-height: 100vh; 
+    padding: 20px; 
+}
+.container { max-width: 1400px; margin: 0 auto; }
+.header { 
+    text-align: center; 
+    color: white; 
+    padding: 40px 20px; 
+    margin-bottom: 30px;
+}
+.header h1 { font-size: 2.8rem; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+.header p { font-size: 1.1rem; opacity: 0.9; }
+
+.search-bar { 
+    max-width: 600px; 
+    margin: 0 auto 30px; 
+    position: relative; 
+}
+.search-bar input { 
+    width: 100%; 
+    padding: 15px 25px; 
+    border: none; 
+    border-radius: 50px; 
+    font-size: 16px; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2); 
+    outline: none;
+}
+.search-bar input::placeholder { color: #999; }
+
+.filters { 
+    display: flex; 
+    gap: 10px; 
+    justify-content: center; 
+    margin-bottom: 30px; 
+    flex-wrap: wrap; 
+}
+.filter-chip { 
+    padding: 10px 24px; 
+    border: 2px solid rgba(255,255,255,0.3); 
+    border-radius: 25px; 
+    color: white; 
+    background: rgba(255,255,255,0.1); 
+    cursor: pointer; 
+    font-weight: 600; 
+    transition: all 0.3s; 
+}
+.filter-chip:hover, .filter-chip.active { 
+    background: white; 
+    color: #667eea; 
+    border-color: white;
+}
+
+.drug-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); 
+    gap: 20px; 
+}
+
+.drug-card { 
+    background: white; 
+    border-radius: 16px; 
+    overflow: hidden; 
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15); 
+    transition: transform 0.3s, box-shadow 0.3s; 
+    cursor: pointer;
+}
+.drug-card:hover { 
+    transform: translateY(-5px); 
+    box-shadow: 0 12px 35px rgba(0,0,0,0.2); 
+}
+.drug-card.hidden { display: none; }
+
+.card-header { 
+    padding: 20px; 
+    color: white; 
+    position: relative; 
+}
+.card-header.cardiac { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+.card-header.diuretic { background: linear-gradient(135deg, #3498db, #2980b9); }
+.card-header.anticoag { background: linear-gradient(135deg, #e67e22, #d35400); }
+.card-header.analgesic { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+.card-header.antibiotic { background: linear-gradient(135deg, #1abc9c, #16a085); }
+.card-header.hormone { background: linear-gradient(135deg, #f39c12, #e67e22); }
+.card-header.gi { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+.card-header.resp { background: linear-gradient(135deg, #34495e, #2c3e50); }
+.card-header.psych { background: linear-gradient(135deg, #e91e63, #c2185b); }
+.card-header.vaso { background: linear-gradient(135deg, #ff5722, #e64a19); }
+.card-header.default { background: linear-gradient(135deg, #607d8b, #455a64); }
+
+.drug-name { font-size: 1.4rem; font-weight: 800; margin-bottom: 4px; }
+.drug-class-badge { 
+    display: inline-block; 
+    background: rgba(255,255,255,0.25); 
+    padding: 4px 12px; 
+    border-radius: 12px; 
+    font-size: 12px; 
+    font-weight: 600; 
+}
+
+.card-body { 
+    padding: 0; 
+    max-height: 0; 
+    overflow: hidden; 
+    transition: max-height 0.4s ease-out, padding 0.4s; 
+}
+.card-body.expanded { 
+    max-height: 600px; 
+    padding: 20px; 
+}
+
+.info-row { 
+    display: flex; 
+    gap: 12px; 
+    margin-bottom: 12px; 
+    align-items: flex-start; 
+}
+.info-row:last-child { margin-bottom: 0; }
+.info-icon { 
+    width: 32px; 
+    height: 32px; 
+    border-radius: 8px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-size: 14px; 
+    font-weight: 700; 
+    color: white; 
+    flex-shrink: 0; 
+}
+.info-icon.mechanism { background: #3498db; }
+.info-icon.indications { background: #2ecc71; }
+.info-icon.contra { background: #e74c3c; }
+.info-icon.side { background: #f39c12; }
+.info-icon.nursing { background: #9b59b6; }
+
+.info-content { flex: 1; }
+.info-content h4 { 
+    font-size: 11px; 
+    text-transform: uppercase; 
+    letter-spacing: 1px; 
+    color: #666; 
+    margin-bottom: 3px; 
+}
+.info-content p { 
+    font-size: 13px; 
+    color: #333; 
+    line-height: 1.5; 
+}
+
+.expand-hint { 
+    text-align: center; 
+    padding: 10px; 
+    font-size: 12px; 
+    color: #999; 
+    background: #f8f9fa; 
+}
+
+.stats-bar { 
+    display: flex; 
+    justify-content: center; 
+    gap: 30px; 
+    margin-bottom: 30px; 
+    color: white; 
+}
+.stat-item { text-align: center; }
+.stat-number { font-size: 2rem; font-weight: 800; }
+.stat-label { font-size: 12px; opacity: 0.8; }
+
+@media (max-width: 768px) {
+    .header h1 { font-size: 2rem; }
+    .drug-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>50 Essential Nursing Drug Cards</h1>
+        <p>Tap any card to expand and view full drug information</p>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-item"><div class="stat-number" id="visibleCount">50</div><div class="stat-label">Drugs</div></div>
+        <div class="stat-item"><div class="stat-number">9</div><div class="stat-label">Categories</div></div>
+    </div>
+
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search drugs by name, class, or indication...">
+    </div>
+
+    <div class="filters">
+        <div class="filter-chip active" onclick="filterDrugs('all', this)">All Drugs</div>
+        <div class="filter-chip" onclick="filterDrugs('cardiac', this)">Cardiac</div>
+        <div class="filter-chip" onclick="filterDrugs('emergency', this)">Emergency</div>
+        <div class="filter-chip" onclick="filterDrugs('pain', this)">Pain/Analgesia</div>
+        <div class="filter-chip" onclick="filterDrugs('infection', this)">Infection</div>
+        <div class="filter-chip" onclick="filterDrugs('gi', this)">GI/Endocrine</div>
+    </div>
+
+    <div class="drug-grid" id="drugGrid"></div>
+</div>
+
+<script>
+const drugs = [
+    {name:"Metoprolol",cls:"Beta-Blocker",cat:"cardiac",mech:"Blocks beta-1 receptors, reduces HR and BP",ind:"Hypertension, Angina, Post-MI, HF",contra:"Severe bradycardia, Heart block, Shock",side:"Fatigue, Bradycardia, Hypotension, Cold extremities",nurse:"Hold if HR<50 or SBP<90. Taper gradually. Check apical pulse."},
+    {name:"Furosemide",cls:"Loop Diuretic",cat:"diuretic",mech:"Inhibits Na/K/Cl cotransporter, causes diuresis",ind:"Edema, Hypertension, Hypercalcemia",contra:"Anuria, Severe electrolyte depletion",side:"Hypokalemia, Dehydration, Ototoxicity",nurse:"Monitor I&O, weigh daily. Check electrolytes. Give in morning."},
+    {name:"Warfarin",cls:"Anticoagulant",cat:"anticoag",mech:"Inhibits vitamin K-dependent clotting factors",ind:"DVT/PE, A-fib, Mechanical valves",contra:"Active bleeding, Pregnancy, Stroke",side:"Bleeding, Skin necrosis, Purple toe",nurse:"Monitor INR 2-3. Watch for bleeding. No NSAIDs."},
+    {name:"Insulin Regular",cls:"Rapid-Acting Insulin",cat:"hormone",mech:"Facilitates glucose uptake into cells",ind:"Type 1/2 DM, DKA, Hyperkalemia",contra:"Hypoglycemia, Insulin allergy",side:"Hypoglycemia, Weight gain, Lipodystrophy",nurse:"Always check BG before giving. Rotate sites. 15-15 rule."},
+    {name:"Morphine",cls:"Opioid Analgesic",cat:"pain",mech:"Agonist at mu-opioid receptors",ind:"Severe pain, MI pain, Pulmonary edema",contra:"Respiratory depression, Severe asthma",side:"Respiratory depression, Sedation, Constipation",nurse:"Monitor RR q2h. Have naloxone. RR<10=hold."},
+    {name:"Digoxin",cls:"Cardiac Glycoside",cat:"cardiac",mech:"Inhibits Na/K-ATPase, increases contractility",ind:"Heart failure, A-fib rate control",contra:"Digitalis toxicity, V-fib, Hypokalemia",side:"N/V, Visual changes, Arrhythmias, Bradycardia",nurse:"Hold if HR<60. Check level 0.5-2 ng/mL. Check K+."},
+    {name:"Aspirin",cls:"NSAID/Antiplatelet",cat:"pain",mech:"Inhibits COX, reduces platelet aggregation",ind:"Pain, MI prophylaxis, Stroke prevention",contra:"Active bleeding, Hemophilia, Children viral",side:"GI bleeding, Tinnitus, Hypersensitivity",nurse:"Give with food. Hold before surgery. Watch black stools."},
+    {name:"Heparin",cls:"Anticoagulant",cat:"anticoag",mech:"Potentiates antithrombin III",ind:"DVT/PE, ACS, Post-cardiac surgery",contra:"Active bleeding, HIT, Thrombocytopenia",side:"Bleeding, HIT, Osteoporosis",nurse:"Monitor aPTT. Check platelets q2-3 days. Protamine=antidote."},
+    {name:"Amoxicillin",cls:"Aminopenicillin",cat:"infection",mech:"Inhibits bacterial cell wall synthesis",ind:"Ear infections, Strep throat, UTIs, H.pylori",contra:"Penicillin allergy, Mononucleosis",side:"Diarrhea, Nausea, Rash, C.diff",nurse:"Check allergy history. Complete full course. Report severe diarrhea."},
+    {name:"Lisinopril",cls:"ACE Inhibitor",cat:"cardiac",mech:"Inhibits ACE, reduces aldosterone and BP",ind:"Hypertension, Heart failure, Post-MI",contra:"Angioedema history, Pregnancy, Renal stenosis",side:"Dry cough, Hyperkalemia, Angioedema, Hypotension",nurse:"Monitor BP. Check K+ and creatinine. First dose at bedtime."},
+    {name:"Atorvastatin",cls:"Statin",cat:"cardiac",mech:"Inhibits HMG-CoA reductase, lowers cholesterol",ind:"Hyperlipidemia, CAD prevention",contra:"Active liver disease, Pregnancy",side:"Myalgia, Elevated LFTs, Rhabdomyolysis",nurse:"Monitor LFTs. Report muscle pain. Take in evening."},
+    {name:"Albuterol",cls:"Beta-2 Agonist",cat:"resp",mech:"Relaxes bronchial smooth muscle",ind:"Asthma, COPD, Bronchospasm",contra:"Tachycardia, Hypersensitivity",side:"Tremors, Tachycardia, Hypokalemia, Nervousness",nurse:"Monitor HR. Use spacer. Rinse mouth after."},
+    {name:"Prednisone",cls:"Corticosteroid",cat:"hormone",mech:"Anti-inflammatory, immunosuppressive",ind:"Asthma, COPD, Autoimmune, Transplant",contra:"Active infection, Live vaccines",side:"Weight gain, Hyperglycemia, Osteoporosis, Mood changes",nurse:"Taper gradually. Monitor BG. Take with food."},
+    {name:"Levothyroxine",cls:"Thyroid Hormone",cat:"hormone",mech:"Replaces T4, increases metabolism",ind:"Hypothyroidism",contra:"Thyrotoxicosis, Acute MI",side:"Palpitations, Tremors, Weight loss, Insomnia",nurse:"Take on empty stomach. Monitor TSH."},
+    {name:"Metformin",cls:"Biguanide",cat:"hormone",mech:"Decreases hepatic glucose production",ind:"Type 2 DM",contra:"Severe renal impairment, Ketoacidosis",side:"GI upset, Diarrhea, B12 deficiency, Lactic acidosis",nurse:"Take with food. Monitor renal function. Hold before contrast."},
+    {name:"Amlodipine",cls:"Calcium Channel Blocker",cat:"cardiac",mech:"Blocks calcium channels, vasodilation",ind:"Hypertension, Angina",contra:"Severe aortic stenosis, Cardiogenic shock",side:"Peripheral edema, Dizziness, Flushing, Headache",nurse:"Monitor BP. Edema common. Give at bedtime."},
+    {name:"Losartan",cls:"ARB",cat:"cardiac",mech:"Blocks angiotensin II receptors",ind:"Hypertension, Heart failure, Diabetic nephropathy",contra:"Pregnancy, Bilateral renal stenosis",side:"Hyperkalemia, Dizziness, Hypotension",nurse:"Monitor BP. Check K+ and creatinine."},
+    {name:"Carvedilol",cls:"Alpha/Beta Blocker",cat:"cardiac",mech:"Blocks alpha-1 and beta receptors",ind:"Heart failure, Hypertension",contra:"Severe asthma, Bradycardia, Heart block",side:"Dizziness, Fatigue, Hypotension, Weight gain",nurse:"Take with food. Monitor BP and HR."},
+    {name:"Diltiazem",cls:"Calcium Channel Blocker",cat:"cardiac",mech:"Blocks calcium channels, slows AV conduction",ind:"Hypertension, A-fib, Angina",contra:"Severe HF, Heart block, Hypotension",side:"Edema, Dizziness, Bradycardia, Constipation",nurse:"Monitor HR and BP. Check liver function."},
+    {name:"Enalapril",cls:"ACE Inhibitor",cat:"cardiac",mech:"Inhibits ACE, reduces BP",ind:"Hypertension, Heart failure",contra:"Angioedema, Pregnancy, Renal stenosis",side:"Dry cough, Hyperkalemia, Angioedema",nurse:"Monitor BP. Check K+ and creatinine."},
+    {name:"Clopidogrel",cls:"Antiplatelet",cat:"cardiac",mech:"Inhibits ADP-induced platelet aggregation",ind:"Post-MI, Stroke prevention, Stents",contra:"Active bleeding, Severe liver disease",side:"Bleeding, Bruising, TTP, Neutropenia",nurse:"Monitor for bleeding. Hold before surgery."},
+    {name:"Nitroglycerin",cls:"Nitrate",cat:"emergency",mech:"Vasodilation, reduces preload and afterload",ind:"Angina, Acute MI, Acute pulmonary edema",contra:"Severe hypotension, RV infarct, Sildenafil use",side:"Headache, Hypotension, Tachycardia",nurse:"Monitor BP. Give SL or patch. Rotate sites."},
+    {name:"Dopamine",cls:"Vasopressor",cat:"emergency",mech:"Dose-dependent: dopamine, beta, alpha effects",ind:"Shock, Hypotension, Heart failure",contra:"Pheochromocytoma, Tachyarrhythmias",side:"Tachycardia, Arrhythmias, Hypertension, Tissue necrosis",nurse:"Monitor BP and HR. Use central line. Protect extravasation."},
+    {name:"Dobutamine",cls:"Inotrope",cat:"emergency",mech:"Beta-1 agonist, increases contractility",ind:"Acute HF, Cardiogenic shock",contra:"Severe hypotension, HOCM, Tachyarrhythmias",side:"Tachycardia, Arrhythmias, Hypotension, Chest pain",nurse:"Monitor BP, HR, ECG. Titrate carefully."},
+    {name:"Norepinephrine",cls:"Vasopressor",cat:"emergency",mech:"Alpha-1 agonist, vasoconstriction",ind:"Septic shock, Severe hypotension",contra:"Hypovolemia, Mesenteric thrombosis",side:"Hypertension, Bradycardia, Arrhythmias, Tissue necrosis",nurse:"Monitor BP continuously. Central line preferred."},
+    {name:"Epinephrine",cls:"Adrenergic Agonist",cat:"emergency",mech:"Alpha and beta effects, vasoconstriction",ind:"Anaphylaxis, Cardiac arrest, Severe asthma",contra:"None in emergency",side:"Tachycardia, Hypertension, Tremors, Hyperglycemia",nurse:"Monitor BP and HR. Have beta-blocker ready."},
+    {name:"Phenylephrine",cls:"Vasopressor",cat:"emergency",mech:"Alpha-1 agonist, vasoconstriction",ind:"Hypotension, Nasal congestion",contra:"Severe hypertension, Tachyarrhythmias",side:"Hypertension, Reflex bradycardia, Headache",nurse:"Monitor BP. Can cause reflex bradycardia."},
+    {name:"Hydralazine",cls:"Vasodilator",cat:"emergency",mech:"Direct arterial vasodilation",ind:"Severe hypertension, Heart failure",contra:"Severe tachycardia, Aortic dissection",side:"Headache, Tachycardia, Fluid retention, Lupus-like syndrome",nurse:"Monitor BP. Give with beta-blocker."},
+    {name:"Labetalol",cls:"Alpha/Beta Blocker",cat:"emergency",mech:"Blocks alpha and beta receptors",ind:"Hypertensive emergency, Preeclampsia",contra:"Severe asthma, Bradycardia, Heart block",side:"Hypotension, Dizziness, Fatigue, Hepatotoxicity",nurse:"Monitor BP closely. Can cause severe hypotension."},
+    {name:"Esmolol",cls:"Beta Blocker",cat:"emergency",mech:"Ultra-short acting beta-1 blocker",ind:"SVT, Hypertensive emergency, A-fib",contra:"Severe bradycardia, Heart block, Shock",side:"Hypotension, Bradycardia, Dizziness, Nausea",nurse:"Very short half-life. Monitor BP and HR continuously."},
+    {name:"Amiodarone",cls:"Antiarrhythmic",cat:"emergency",mech:"Prolongs action potential, multiple mechanisms",ind:"V-fib, V-tach, A-fib",contra:"Severe sinus bradycardia, Thyroid disease",side:"Pulmonary toxicity, Thyroid dysfunction, Hepatotoxicity, Photosensitivity",nurse:"Monitor thyroid, liver, lungs. Check PFTs and LFTs."},
+    {name:"Adenosine",cls:"Antiarrhythmic",cat:"emergency",mech:"Slows AV nodal conduction",ind:"PSVT",contra:"Severe asthma, Heart block, A-fib/flutter",side:"Flushing, Chest discomfort, Dyspnea, Bradycardia",nurse:"Rapid IV push. Monitor ECG. Very short half-life."},
+    {name:"Procainamide",cls:"Antiarrhythmic",cat:"emergency",mech:"Sodium channel blocker",ind:"V-tach, A-fib, WPW",contra:"SLE, Torsades, Heart block",side:"Hypotension, Lupus-like syndrome, Torsades, Neutropenia",nurse:"Monitor BP and ECG. Check ANA. Therapeutic level 4-10."},
+    {name:"Lidocaine",cls:"Antiarrhythmic",cat:"emergency",mech:"Sodium channel blocker",ind:"V-tach, V-fib",contra:"Heart block, Severe HF, Allergy",side:"CNS effects, Seizures, Hypotension, Bradycardia",nurse:"Monitor ECG. Reduce dose in liver disease."},
+    {name:"Sotalol",cls:"Antiarrhythmic",cat:"emergency",mech:"Beta blocker + potassium channel blocker",ind:"A-fib, V-tach",contra:"Severe asthma, Bradycardia, QT prolongation",side:"Bradycardia, Hypotension, Torsades, Fatigue",nurse:"Monitor QT interval. Hold if QT>500ms."},
+    {name:"Ibuprofen",cls:"NSAID",cat:"pain",mech:"Inhibits COX, reduces inflammation",ind:"Pain, Fever, Inflammation",contra:"Active bleeding, Severe renal disease, Ulcers",side:"GI bleeding, Renal impairment, Hypertension, Edema",nurse:"Give with food. Monitor renal function."},
+    {name:"Acetaminophen",cls:"Analgesic/Antipyretic",cat:"pain",mech:"Inhibits prostaglandin synthesis in CNS",ind:"Pain, Fever",contra:"Severe hepatic impairment, Alcoholism",side:"Hepatotoxicity (overdose), Neutropenia, Rash",nurse:"Max 4g/day. Monitor liver function. Antidote: N-acetylcysteine."},
+    {name:"Tramadol",cls:"Opioid Analgesic",cat:"pain",mech:"Weak mu-opioid agonist, inhibits serotonin reuptake",ind:"Moderate to severe pain",contra:"Seizure disorder, MAOIs, Respiratory depression",side:"Seizures, Serotonin syndrome, Dizziness, Constipation",nurse:"Monitor for seizures. Risk of serotonin syndrome."},
+    {name:"Gabapentin",cls:"Anticonvulsant",cat:"pain",mech:"Modulates calcium channels, reduces neurotransmitter release",ind:"Neuropathic pain, Seizures",contra:"None significant",side:"Sedation, Dizziness, Peripheral edema, Weight gain",nurse:"Titrate slowly. Monitor renal function."},
+    {name:"Haloperidol",cls:"Antipsychotic",cat:"psych",mech:"Dopamine D2 receptor antagonist",ind:"Psychosis, Agitation, Delirium",contra:"Parkinsons, Severe CNS depression, QT prolongation",side:"EPS, Tardive dyskinesia, NMS, QT prolongation",nurse:"Monitor for EPS. Check QT interval. Have benztropine ready."},
+    {name:"Lorazepam",cls:"Benzodiazepine",cat:"psych",mech:"Enhances GABA, CNS depressant",ind:"Anxiety, Seizures, Alcohol withdrawal, Sedation",contra:"Severe respiratory depression, Sleep apnea",side:"Sedation, Respiratory depression, Dependence, Ataxia",nurse:"Monitor respiratory rate. Risk of dependence."},
+    {name:"Ondansetron",cls:"Antiemetic",cat:"gi",mech:"5-HT3 receptor antagonist",ind:"Nausea, Vomiting, Post-op",contra:"Long QT syndrome, Hypersensitivity",side:"Headache, Constipation, Dizziness, QT prolongation",nurse:"Monitor QT interval. Check electrolytes."},
+    {name:"Pantoprazole",cls:"PPI",cat:"gi",mech:"Inhibits gastric acid secretion",ind:"GERD, Ulcers, Zollinger-Ellison",contra:"None significant",side:"Headache, Diarrhea, B12 deficiency, C.diff risk",nurse:"Take before meals. Monitor for C.diff."},
+    {name:"Ranitidine",cls:"H2 Blocker",cat:"gi",mech:"Blocks histamine H2 receptors",ind:"GERD, Ulcers, Heartburn",contra:"Severe renal impairment, Porphyria",side:"Headache, Confusion, Constipation, Thrombocytopenia",nurse:"Reduce dose in renal impairment."},
+    {name:"Metoclopramide",cls:"Prokinetic",cat:"gi",mech:"Dopamine antagonist, increases GI motility",ind:"Gastroparesis, Nausea, GERD",contra:"Seizure disorder, GI obstruction, Pheochromocytoma",side:"EPS, Tardive dyskinesia, Sedation, Diarrhea",nurse:"Monitor for EPS. Short-term use only."},
+    {name:"Docusate",cls:"Stool Softener",cat:"gi",mech:"Surfactant, softens stool",ind:"Constipation, Post-op",contra:"Intestinal obstruction, Appendicitis",side:"Throat irritation, Diarrhea, Abdominal cramps",nurse:"Adequate fluid intake. Not for acute constipation."},
+    {name:"Senna",cls:"Stimulant Laxative",cat:"gi",mech:"Stimulates intestinal motility",ind:"Constipation, Bowel prep",contra:"Intestinal obstruction, Appendicitis",side:"Abdominal cramps, Diarrhea, Electrolyte imbalance",nurse:"Short-term use. Monitor electrolytes."},
+    {name:"Bisacodyl",cls:"Stimulant Laxative",cat:"gi",mech:"Stimulates colonic motility",ind:"Constipation, Bowel prep",contra:"Intestinal obstruction, Appendicitis",side:"Abdominal cramps, Diarrhea, Electrolyte imbalance",nurse:"Do not crush enteric-coated tablets."},
+    {name:"Polyethylene Glycol",cls:"Osmotic Laxative",cat:"gi",mech:"Osmotic agent, retains water in stool",ind:"Constipation, Bowel prep",contra:"Intestinal obstruction, Toxic megacolon",side:"Bloating, Nausea, Diarrhea, Electrolyte imbalance",nurse:"Mix with water. Monitor electrolytes."},
+    {name:"Diphenhydramine",cls:"Antihistamine",cat:"resp",mech:"H1 receptor antagonist",ind:"Allergies, Insomnia, Motion sickness, Parkinsons",contra:"Acute asthma, Narrow-angle glaucoma, BPH",side:"Sedation, Dry mouth, Urinary retention, Confusion",nurse:"Monitor for confusion in elderly. Avoid alcohol."},
+    {name:"Cetirizine",cls:"Antihistamine",cat:"resp",mech:"H1 receptor antagonist (2nd gen)",ind:"Allergies, Urticaria",contra:"Severe renal impairment",side:"Drowsiness, Dry mouth, Headache, Fatigue",nurse:"Less sedating than diphenhydramine."},
+    {name:"Fexofenadine",cls:"Antihistamine",cat:"resp",mech:"H1 receptor antagonist (2nd gen)",ind:"Allergies, Urticaria",contra:"None significant",side:"Headache, Drowsiness, Nausea, Dizziness",nurse:"Take with water. Avoid fruit juice."},
+    {name:"Fluticasone",cls:"Inhaled Corticosteroid",cat:"resp",mech:"Anti-inflammatory, reduces airway inflammation",ind:"Asthma, COPD, Allergic rhinitis",contra:"Active infection, Hypersensitivity",side:"Oral thrush, Hoarseness, Cough, Adrenal suppression",nurse:"Rinse mouth after. Use spacer. Monitor for thrush."},
+    {name:"Salbutamol",cls:"Beta-2 Agonist",cat:"resp",mech:"Relaxes bronchial smooth muscle",ind:"Asthma, COPD, Bronchospasm",contra:"Tachycardia, Hypersensitivity",side:"Tremors, Tachycardia, Hypokalemia, Nervousness",nurse:"Monitor HR. Use spacer. Rinse mouth."},
+    {name:"Tiotropium",cls:"Anticholinergic",cat:"resp",mech:"Blocks muscarinic receptors, bronchodilation",ind:"COPD, Asthma",contra:"Narrow-angle glaucoma, BPH, Allergy to atropine",side:"Dry mouth, Constipation, Urinary retention, Tachycardia",nurse:"Monitor for urinary retention. Rinse mouth."},
+];
+
+function getHeaderClass(cat) {
+    const map = {cardiac:'cardiac',diuretic:'diuretic',anticoag:'anticoag',pain:'analgesic',infection:'antibiotic',hormone:'hormone',gi:'gi',resp:'resp',psych:'psych',emergency:'vaso'};
+    return map[cat] || 'default';
+}
+
+function renderDrugs(filter='all', search='') {
+    const grid = document.getElementById('drugGrid');
+    grid.innerHTML = '';
+    let count = 0;
+
+    drugs.forEach((d, i) => {
+        const matchesFilter = filter === 'all' || d.cat === filter || (filter === 'pain' && (d.cat === 'pain' || d.name === 'Morphine')) || (filter === 'infection' && d.cat === 'infection') || (filter === 'gi' && (d.cat === 'gi' || d.cat === 'hormone'));
+        const matchesSearch = !search || d.name.toLowerCase().includes(search) || d.cls.toLowerCase().includes(search) || d.ind.toLowerCase().includes(search);
+
+        if (matchesFilter && matchesSearch) {
+            count++;
+            const card = document.createElement('div');
+            card.className = 'drug-card';
+            card.innerHTML = `
+                <div class="card-header ${getHeaderClass(d.cat)}">
+                    <div class="drug-name">${d.name}</div>
+                    <span class="drug-class-badge">${d.cls}</span>
+                </div>
+                <div class="expand-hint">Tap to expand details</div>
+                <div class="card-body" id="body-${i}">
+                    <div class="info-row"><div class="info-icon mechanism">M</div><div class="info-content"><h4>Mechanism</h4><p>${d.mech}</p></div></div>
+                    <div class="info-row"><div class="info-icon indications">I</div><div class="info-content"><h4>Indications</h4><p>${d.ind}</p></div></div>
+                    <div class="info-row"><div class="info-icon contra">C</div><div class="info-content"><h4>Contraindications</h4><p>${d.contra}</p></div></div>
+                    <div class="info-row"><div class="info-icon side">S</div><div class="info-content"><h4>Side Effects</h4><p>${d.side}</p></div></div>
+                    <div class="info-row"><div class="info-icon nursing">N</div><div class="info-content"><h4>Nursing Considerations</h4><p>${d.nurse}</p></div></div>
+                </div>
+            `;
+            card.onclick = () => {
+                const body = card.querySelector('.card-body');
+                body.classList.toggle('expanded');
+                card.querySelector('.expand-hint').textContent = body.classList.contains('expanded') ? 'Tap to collapse' : 'Tap to expand details';
+            };
+            grid.appendChild(card);
+        }
+    });
+
+    document.getElementById('visibleCount').textContent = count;
+}
+
+function filterDrugs(cat, el) {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderDrugs(cat, document.getElementById('searchInput').value.toLowerCase());
+}
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+    const active = document.querySelector('.filter-chip.active');
+    const cat = active ? active.textContent.toLowerCase().includes('all') ? 'all' : 
+        active.textContent.toLowerCase().includes('cardiac') ? 'cardiac' :
+        active.textContent.toLowerCase().includes('emergency') ? 'emergency' :
+        active.textContent.toLowerCase().includes('pain') ? 'pain' :
+        active.textContent.toLowerCase().includes('infection') ? 'infection' :
+        active.textContent.toLowerCase().includes('gi') ? 'gi' : 'all' : 'all';
+    renderDrugs(cat, e.target.value.toLowerCase());
+});
+
+renderDrugs();
+</script>
+</body>
+</html>

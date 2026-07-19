@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NurseCalc Pro - Clinical Calculators</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); 
+    min-height: 100vh; 
+    padding: 20px; 
+    color: white;
+}
+.container { max-width: 800px; margin: 0 auto; }
+.header { text-align: center; padding: 40px 20px; margin-bottom: 30px; }
+.header h1 { font-size: 2.5rem; margin-bottom: 10px; text-shadow: 2px 2px 8px rgba(0,0,0,0.5); }
+.header p { opacity: 0.8; }
+
+.tabs { 
+    display: flex; 
+    gap: 8px; 
+    margin-bottom: 25px; 
+    flex-wrap: wrap; 
+    justify-content: center; 
+}
+.tab { 
+    padding: 12px 24px; 
+    background: rgba(255,255,255,0.1); 
+    border: 1px solid rgba(255,255,255,0.2); 
+    border-radius: 10px; 
+    color: white; 
+    cursor: pointer; 
+    font-weight: 700; 
+    transition: all 0.3s; 
+}
+.tab:hover { background: rgba(255,255,255,0.2); }
+.tab.active { 
+    background: #00d2ff; 
+    color: #0f2027; 
+    border-color: #00d2ff; 
+}
+
+.panel { 
+    background: rgba(255,255,255,0.08); 
+    backdrop-filter: blur(10px); 
+    border-radius: 16px; 
+    padding: 30px; 
+    border: 1px solid rgba(255,255,255,0.1); 
+    display: none; 
+}
+.panel.active { display: block; }
+
+.panel-title { 
+    font-size: 1.4rem; 
+    font-weight: 800; 
+    margin-bottom: 20px; 
+    color: #00d2ff; 
+}
+
+.input-row { 
+    margin-bottom: 18px; 
+}
+.input-row label { 
+    display: block; 
+    font-size: 14px; 
+    font-weight: 600; 
+    margin-bottom: 6px; 
+    opacity: 0.9; 
+}
+.input-row input, .input-row select { 
+    width: 100%; 
+    padding: 12px 16px; 
+    border: 2px solid rgba(255,255,255,0.2); 
+    border-radius: 10px; 
+    background: rgba(255,255,255,0.1); 
+    color: white; 
+    font-size: 15px; 
+    outline: none; 
+    transition: border 0.3s; 
+}
+.input-row input:focus, .input-row select:focus { 
+    border-color: #00d2ff; 
+}
+.input-row input::placeholder { color: rgba(255,255,255,0.4); }
+.input-row select option { background: #203a43; color: white; }
+
+.calc-btn { 
+    width: 100%; 
+    padding: 14px; 
+    background: linear-gradient(135deg, #00d2ff, #3a7bd5); 
+    border: none; 
+    border-radius: 10px; 
+    color: white; 
+    font-size: 16px; 
+    font-weight: 800; 
+    cursor: pointer; 
+    transition: all 0.3s; 
+    margin-top: 10px;
+}
+.calc-btn:hover { 
+    transform: translateY(-2px); 
+    box-shadow: 0 8px 20px rgba(0,210,255,0.3); 
+}
+
+.result { 
+    margin-top: 20px; 
+    padding: 20px; 
+    background: rgba(0,210,255,0.1); 
+    border: 1px solid rgba(0,210,255,0.3); 
+    border-radius: 12px; 
+    display: none; 
+}
+.result.show { display: block; }
+.result-value { 
+    font-size: 2rem; 
+    font-weight: 800; 
+    color: #00d2ff; 
+    margin-bottom: 5px; 
+}
+.result-unit { 
+    font-size: 14px; 
+    opacity: 0.7; 
+    margin-bottom: 15px; 
+}
+.steps { 
+    background: rgba(0,0,0,0.2); 
+    border-radius: 8px; 
+    padding: 15px; 
+    font-size: 13px; 
+    line-height: 1.6; 
+}
+.steps h4 { 
+    color: #00d2ff; 
+    margin-bottom: 8px; 
+    font-size: 13px; 
+}
+.steps code { 
+    display: block; 
+    font-family: 'Courier New', monospace; 
+    color: #a8e6cf; 
+    white-space: pre-wrap; 
+}
+
+.footer { text-align: center; padding: 30px; opacity: 0.5; font-size: 13px; }
+
+@media (max-width: 768px) {
+    .header h1 { font-size: 1.8rem; }
+    .tab { padding: 10px 16px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>NurseCalc Pro</h1>
+        <p>Clinical Dose Calculators for Nursing Professionals</p>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('iv', this)">IV Drip Rate</div>
+        <div class="tab" onclick="switchTab('dose', this)">Dose Conversion</div>
+        <div class="tab" onclick="switchTab('bmi', this)">BMI Calculator</div>
+        <div class="tab" onclick="switchTab('map', this)">MAP Calculator</div>
+    </div>
+
+    <!-- IV Drip Rate -->
+    <div class="panel active" id="panel-iv">
+        <div class="panel-title">IV Drip Rate Calculator</div>
+        <div class="input-row">
+            <label>Volume (mL)</label>
+            <input type="number" id="iv-vol" placeholder="Example: 1000">
+        </div>
+        <div class="input-row">
+            <label>Time (hours)</label>
+            <input type="number" id="iv-time" placeholder="Example: 8">
+        </div>
+        <div class="input-row">
+            <label>Drop Factor</label>
+            <select id="iv-drop">
+                <option value="10">Macro drip (10 gtt/mL)</option>
+                <option value="15">Macro drip (15 gtt/mL)</option>
+                <option value="20">Macro drip (20 gtt/mL)</option>
+                <option value="60">Micro drip (60 gtt/mL)</option>
+            </select>
+        </div>
+        <button class="calc-btn" onclick="calcIV()">Calculate Drip Rate</button>
+        <div class="result" id="res-iv">
+            <div class="result-value" id="val-iv"></div>
+            <div class="result-unit">gtt/min (drops per minute)</div>
+            <div class="steps"><h4>How we calculated this:</h4><code id="step-iv"></code></div>
+        </div>
+    </div>
+
+    <!-- Dose Conversion -->
+    <div class="panel" id="panel-dose">
+        <div class="panel-title">Dose Conversion Calculator</div>
+        <div class="input-row">
+            <label>Ordered Dose Amount</label>
+            <input type="number" id="dose-ord" placeholder="Example: 500">
+        </div>
+        <div class="input-row">
+            <label>Ordered Unit</label>
+            <select id="dose-ord-unit">
+                <option value="mg">mg</option>
+                <option value="mcg">mcg</option>
+                <option value="g">g</option>
+                <option value="units">units</option>
+            </select>
+        </div>
+        <div class="input-row">
+            <label>Available Dose (per tablet/mL)</label>
+            <input type="number" id="dose-avail" placeholder="Example: 250">
+        </div>
+        <div class="input-row">
+            <label>Available Unit</label>
+            <select id="dose-avail-unit">
+                <option value="mg">mg</option>
+                <option value="mcg">mcg</option>
+                <option value="g">g</option>
+                <option value="units">units</option>
+            </select>
+        </div>
+        <button class="calc-btn" onclick="calcDose()">Calculate Amount to Give</button>
+        <div class="result" id="res-dose">
+            <div class="result-value" id="val-dose"></div>
+            <div class="result-unit">tablets or mL to administer</div>
+            <div class="steps"><h4>How we calculated this:</h4><code id="step-dose"></code></div>
+        </div>
+    </div>
+
+    <!-- BMI -->
+    <div class="panel" id="panel-bmi">
+        <div class="panel-title">BMI Calculator</div>
+        <div class="input-row">
+            <label>Weight (kg)</label>
+            <input type="number" id="bmi-wt" placeholder="Example: 70">
+        </div>
+        <div class="input-row">
+            <label>Height (cm)</label>
+            <input type="number" id="bmi-ht" placeholder="Example: 170">
+        </div>
+        <button class="calc-btn" onclick="calcBMI()">Calculate BMI</button>
+        <div class="result" id="res-bmi">
+            <div class="result-value" id="val-bmi"></div>
+            <div class="result-unit" id="cat-bmi"></div>
+            <div class="steps"><h4>How we calculated this:</h4><code id="step-bmi"></code></div>
+        </div>
+    </div>
+
+    <!-- MAP -->
+    <div class="panel" id="panel-map">
+        <div class="panel-title">Mean Arterial Pressure (MAP)</div>
+        <div class="input-row">
+            <label>Systolic BP (mmHg)</label>
+            <input type="number" id="map-sbp" placeholder="Example: 120">
+        </div>
+        <div class="input-row">
+            <label>Diastolic BP (mmHg)</label>
+            <input type="number" id="map-dbp" placeholder="Example: 80">
+        </div>
+        <button class="calc-btn" onclick="calcMAP()">Calculate MAP</button>
+        <div class="result" id="res-map">
+            <div class="result-value" id="val-map"></div>
+            <div class="result-unit" id="status-map"></div>
+            <div class="steps"><h4>How we calculated this:</h4><code id="step-map"></code></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>For Educational Use Only. Always verify calculations independently.</p>
+    </div>
+</div>
+
+<script>
+function switchTab(id, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('panel-' + id).classList.add('active');
+}
+
+function showResult(id, value, unit, steps) {
+    document.getElementById('val-' + id).textContent = value;
+    if (unit) document.getElementById('cat-' + id).textContent = unit;
+    document.getElementById('step-' + id).textContent = steps;
+    document.getElementById('res-' + id).classList.add('show');
+}
+
+function calcIV() {
+    const vol = parseFloat(document.getElementById('iv-vol').value);
+    const time = parseFloat(document.getElementById('iv-time').value);
+    const drop = parseFloat(document.getElementById('iv-drop').value);
+
+    if (!vol || !time || !drop || vol <= 0 || time <= 0) {
+        alert('Please enter valid positive numbers for all fields');
+        return;
+    }
+
+    const totalMins = time * 60;
+    const gttMin = Math.round((vol * drop) / totalMins);
+
+    const steps = `Formula: (Volume x Drop Factor) / Time in minutes
+
+Step 1: Convert hours to minutes
+${time} hours x 60 = ${totalMins} minutes
+
+Step 2: Multiply volume by drop factor
+${vol} mL x ${drop} gtt/mL = ${vol * drop} gtt
+
+Step 3: Divide by total minutes
+${vol * drop} / ${totalMins} = ${(vol * drop / totalMins).toFixed(2)} gtt/min
+
+Step 4: Round to nearest whole number
+= ${gttMin} gtt/min`;
+
+    showResult('iv', gttMin, null, steps);
+}
+
+function calcDose() {
+    const ord = parseFloat(document.getElementById('dose-ord').value);
+    const ordUnit = document.getElementById('dose-ord-unit').value;
+    const avail = parseFloat(document.getElementById('dose-avail').value);
+    const availUnit = document.getElementById('dose-avail-unit').value;
+
+    if (!ord || !avail || ord <= 0 || avail <= 0) {
+        alert('Please enter valid positive numbers');
+        return;
+    }
+
+    if (ordUnit !== availUnit) {
+        alert('Units must match! Please convert to the same unit first.\n(1 g = 1000 mg = 1,000,000 mcg)');
+        return;
+    }
+
+    const amount = (ord / avail).toFixed(2);
+
+    const steps = `Formula: Ordered Dose / Available Dose
+
+Step 1: Identify your values
+Ordered: ${ord} ${ordUnit}
+Available: ${avail} ${availUnit} per tablet/mL
+
+Step 2: Divide ordered by available
+${ord} / ${avail} = ${(ord / avail).toFixed(4)}
+
+Step 3: Round appropriately
+= ${amount} to give`;
+
+    showResult('dose', amount, null, steps);
+}
+
+function calcBMI() {
+    const wt = parseFloat(document.getElementById('bmi-wt').value);
+    const ht = parseFloat(document.getElementById('bmi-ht').value);
+
+    if (!wt || !ht || wt <= 0 || ht <= 0) {
+        alert('Please enter valid positive numbers');
+        return;
+    }
+
+    const htM = ht / 100;
+    const bmi = (wt / (htM * htM)).toFixed(1);
+
+    let category = '';
+    if (bmi < 18.5) category = 'Underweight';
+    else if (bmi < 25) category = 'Normal weight';
+    else if (bmi < 30) category = 'Overweight';
+    else category = 'Obese';
+
+    const steps = `Formula: Weight(kg) / Height(m)^2
+
+Step 1: Convert height to meters
+${ht} cm / 100 = ${htM} m
+
+Step 2: Square the height
+${htM} x ${htM} = ${(htM * htM).toFixed(4)} m^2
+
+Step 3: Divide weight by squared height
+${wt} / ${(htM * htM).toFixed(4)} = ${bmi}
+
+Category: ${category}`;
+
+    showResult('bmi', bmi, 'Category: ' + category, steps);
+}
+
+function calcMAP() {
+    const sbp = parseFloat(document.getElementById('map-sbp').value);
+    const dbp = parseFloat(document.getElementById('map-dbp').value);
+
+    if (!sbp || !dbp || sbp <= 0 || dbp <= 0) {
+        alert('Please enter valid positive numbers');
+        return;
+    }
+
+    if (dbp >= sbp) {
+        alert('Diastolic pressure must be lower than systolic pressure');
+        return;
+    }
+
+    const map = Math.round(dbp + (sbp - dbp) / 3);
+
+    let status = '';
+    if (map >= 70) status = 'Normal perfusion - adequate tissue blood flow';
+    else if (map >= 60) status = 'Borderline - monitor closely for signs of hypoperfusion';
+    else status = 'Hypoperfusion - urgent intervention required';
+
+    const steps = `Formula: DBP + (SBP - DBP) / 3
+
+Step 1: Calculate pulse pressure
+${sbp} - ${dbp} = ${sbp - dbp} mmHg
+
+Step 2: Divide pulse pressure by 3
+${sbp - dbp} / 3 = ${((sbp - dbp) / 3).toFixed(1)} mmHg
+
+Step 3: Add to diastolic pressure
+${dbp} + ${((sbp - dbp) / 3).toFixed(1)} = ${map} mmHg
+
+Status: ${status}`;
+
+    showResult('map', map + ' mmHg', status, steps);
+}
+</script>
+</body>
+</html>
